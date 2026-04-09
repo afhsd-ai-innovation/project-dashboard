@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Project & Task Dashboard — Interactive management layer for Google Sheets project tracking">
+  <title>Project Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header" id="app-header">
+    <div>
+      <h1 class="app-title">Project Dashboard</h1>
+      <p class="app-subtitle">Live data from Google Sheets • Filter, search, and manage your projects</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary btn-icon theme-toggle-btn" id="btn-theme-toggle" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+        <svg class="lucide sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="lucide moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button class="btn-secondary" id="btn-refresh" title="Refresh data">
+        <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+        Refresh
+      </button>
+      <button class="btn-primary" id="btn-add-item">
+        <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Item
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== STATS BAR ===== -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-card" data-stat="total">
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-label">Total Items</div>
+    </div>
+    <div class="stat-card" data-stat="in-progress">
+      <div class="stat-value" id="stat-in-progress">—</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card" data-stat="need-to-start">
+      <div class="stat-value" id="stat-need-to-start">—</div>
+      <div class="stat-label">Need to Start</div>
+    </div>
+    <div class="stat-card" data-stat="on-hold">
+      <div class="stat-value" id="stat-on-hold">—</div>
+      <div class="stat-label">On Hold</div>
+    </div>
+    <div class="stat-card" data-stat="complete">
+      <div class="stat-value" id="stat-complete">—</div>
+      <div class="stat-label">Complete</div>
+    </div>
+  </div>
+
+  <!-- ===== FILTER BAR ===== -->
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-group">
+      <label class="filter-label" for="filter-tab">
+        <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        Tab
+      </label>
+      <select id="filter-tab">
+        <option value="Projects" selected>Projects</option>
+        <option value="PD">Learning / PD</option>
+        <option value="Complete">Complete</option>
+        <option value="All">All</option>
+      </select>
+    </div>
+
+    <div class="filter-separator"></div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="filter-type">
+        <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/></svg>
+        Type
+      </label>
+      <select id="filter-type">
+        <option value="All">All Types</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="filter-status">
+        <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Status
+      </label>
+      <select id="filter-status">
+        <option value="All">All Statuses</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="filter-lead">
+        <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Lead
+      </label>
+      <select id="filter-lead">
+        <option value="All">All Leads</option>
+      </select>
+    </div>
+
+    <div class="filter-separator"></div>
+
+    <div class="filter-group" style="align-self: flex-end;">
+      <label class="priority-toggle">
+        <input type="checkbox" id="filter-priority">
+        <span class="toggle-track"></span>
+        <span class="toggle-text">
+          <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--priority-glow)"><path d="m13 2-2 10h8l-11 10 2-10H4l11-10z"/></svg>
+          Priority
+        </span>
+      </label>
+    </div>
+
+    <div class="filter-separator"></div>
+
+    <div class="filter-group" style="flex:1;min-width:200px;">
+      <label class="filter-label" for="filter-search">
+        <svg class="lucide icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </label>
+      <input type="text" id="filter-search" placeholder="Find projects..." autocomplete="off">
+    </div>
+  </div>
+
+  <!-- ===== VIEW CONTROLS ===== -->
+  <div class="view-controls">
+    <div class="view-toggle">
+      <button id="view-table" class="active">
+        <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Table
+      </button>
+      <button id="view-kanban">
+        <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M12 3v18"/><path d="M17 3v18"/></svg>
+        Kanban
+      </button>
+    </div>
+    <span class="results-count" id="results-count">Loading...</span>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main id="content-area">
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <div class="loading-text">Loading dashboard data...</div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ===== MODAL OVERLAY ===== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add New Item</h2>
+      <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+    </div>
+
+    <form id="item-form" autocomplete="off">
+      <div class="form-group">
+        <label class="form-label" for="form-task">Project / Task *</label>
+        <input class="form-input" type="text" id="form-task" name="task" placeholder="Enter project or task name..." required>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group">
+          <label class="form-label" for="form-type">Type</label>
+          <select class="form-select" id="form-type" name="type">
+            <option value="">— Select —</option>
+            <option value="Project">Project</option>
+            <option value="Task">Task</option>
+            <option value="PD">PD</option>
+            <option value="Email">Email</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="form-status">Status</label>
+          <select class="form-select" id="form-status" name="status">
+            <option value="">— Select —</option>
+            <option value="Need to Start">Need to Start</option>
+            <option value="In Progress">In Progress</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Monthly">Monthly</option>
+            <option value="Complete">Complete</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="form-documents">Documents (URL)</label>
+        <input class="form-input" type="text" id="form-documents" name="documents" placeholder="https://...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="form-lead">Lead</label>
+        <input class="form-input" type="text" id="form-lead" name="lead" placeholder="Person responsible...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="form-notes">Notes</label>
+        <textarea class="form-textarea" id="form-notes" name="notes" placeholder="Additional context or details..."></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="form-tab">Target Tab</label>
+          <select class="form-select" id="form-tab" name="tab">
+            <option value="Projects">Projects</option>
+            <option value="PD">PD</option>
+            <option value="Complete">Complete</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-checkbox">
+            <input type="checkbox" id="form-priority" name="priority">
+            <span>⚡ Priority Item</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+        <button type="submit" class="btn-primary" style="flex: 1;">
+          <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Item
+        </button>
+        <button type="button" class="btn-secondary" id="btn-cancel" style="flex: 1;">
+          <svg class="lucide icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
